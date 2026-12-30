@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>马原研习社 · 《马克思主义基本原理》491题智能刷题平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Sticky Top Navigation -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <button class="icon-btn mobile-menu-btn" id="btn-toggle-sidebar" title="打开章节与答题卡" aria-label="打开章节与答题卡">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand" id="brand-home" role="button" tabindex="0" title="返回学习总览">
+          <div class="brand-emblem">马</div>
+          <div class="brand-text">
+            <div class="brand-title">马原研习社 <span class="brand-badge">2026</span></div>
+            <div class="brand-sub">《马克思主义基本原理》· 18份作业 491题</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <nav class="mode-tabs" id="mode-tabs" aria-label="学习模式切换">
+        <button class="mode-tab active" data-mode="dashboard">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>总览</span>
+        </button>
+        <button class="mode-tab" data-mode="practice">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>刷题</span>
+        </button>
+        <button class="mode-tab" data-mode="recite">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>背题</span>
+        </button>
+        <button class="mode-tab" data-mode="exam">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+          <span>模拟考</span>
+        </button>
+        <button class="mode-tab" data-mode="blitz">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>极速闯关</span>
+        </button>
+        <button class="mode-tab" data-mode="cheatsheet">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>速记锦囊</span>
+        </button>
+      </nav>
+
+      <!-- Right Utility Bar -->
+      <div class="topbar-right">
+        <div class="header-metrics" id="header-metrics" title="全库答题进度与正确率">
+          <span class="metric-chip"><b id="hm-done">0</b>/491</span>
+          <span class="metric-divider"></span>
+          <span class="metric-chip acc"><b id="hm-acc">0%</b></span>
+          <span class="metric-divider hide-xs"></span>
+          <span class="metric-chip streak hide-xs" title="今日已刷题数 / 每日目标">🔥 <b id="hm-today">0</b></span>
+        </div>
+        <button class="icon-btn" id="btn-global-search" title="全库检索 (Ctrl+K)" aria-label="全库检索">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-sound-toggle" title="开启/关闭答题音效" aria-label="切换音效">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-theme-cycle" title="切换主题：雅致亮色 / 护眼暖纸 / 暗夜星墨" aria-label="切换主题">
+          <span id="theme-icon">☀️</span>
+        </button>
+        <button class="icon-btn" id="btn-settings" title="学习设置与数据备份" aria-label="设置与数据备份">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- Hairline Global Mastery Progress Bar -->
+    <div class="top-progress-track">
+      <div class="top-progress-fill" id="top-progress-fill" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Sidebar Drawer Backdrop (Mobile/Tablet) -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- App Shell -->
+  <div class="app-shell" id="app-shell">
+    <!-- Left Sidebar: Chapter Navigation & Answer Sheet -->
+    <aside class="sidebar" id="sidebar" aria-label="章节导航与答题卡">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>章节导航与答题卡</span>
+        </div>
+        <button class="icon-btn sm mobile-close-btn" id="btn-close-sidebar" aria-label="关闭侧栏">✕</button>
+      </div>
+
+      <!-- Quick Filter Search inside Sidebar -->
+      <div class="sidebar-search-wrap">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="sidebar-search" placeholder="筛选当前或全库题干/题号..." autocomplete="off" />
+        <button class="search-clear hidden" id="sidebar-search-clear" title="清空搜索">✕</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Quick All-Bank Shuffle CTA -->
+        <button class="shuffle-all-btn" id="btn-sidebar-shuffle-all">
+          <span class="shuffle-icon">🔀</span>
+          <span class="shuffle-text">
+            <strong>全部题库 · 打乱顺序刷题</strong>
+            <small>491道全量随机乱序冲刺</small>
+          </span>
+        </button>
+
+        <!-- Smart Collections Grid -->
+        <div class="sidebar-section-label">智能题单</div>
+        <div class="smart-grid" id="smart-collections">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Chapter & Sub-Assignment Accordion -->
+        <div class="sidebar-section-label">
+          <span>按章出题 · 5大章节 / 18份作业</span>
+        </div>
+        <div class="chapter-tree" id="chapter-tree">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Active Scope Answer Sheet (答题卡) -->
+        <div class="sheet-panel" id="sheet-panel">
+          <div class="sheet-header">
+            <div class="sheet-title">
+              <span>当前答题卡</span>
+              <span class="sheet-count" id="sheet-count">0/0</span>
+            </div>
+            <div class="sheet-actions">
+              <button class="chip-btn" id="btn-shuffle-current" title="打乱当前列表题序">🔀 乱序</button>
+            </div>
+          </div>
+          <div class="sheet-legend">
+            <span><i class="dot correct"></i>对</span>
+            <span><i class="dot wrong"></i>错</span>
+            <span><i class="dot idle"></i>未答</span>
+            <span><i class="dot star">★</i>收藏</span>
+          </div>
+          <div class="sheet-grid" id="sheet-grid">
+            <!-- Cells generated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="save-badge"><i class="pulse-dot"></i> 本地实时存档</span>
+        <button class="text-danger-btn" id="btn-quick-reset">管理/重置</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- VIEW 1: Learning Dashboard (学习总览与章节大厅) -->
+      <section class="view active" id="view-dashboard"></section>
+
+      <!-- VIEW 2: Practice & Recite Workspace (刷题 / 背题核心界面) -->
+      <section class="view" id="view-study"></section>
+
+      <!-- VIEW 3: Mock Exam Center (模拟考场) -->
+      <section class="view" id="view-exam"></section>
+
+      <!-- VIEW 4: Blitz Combo Challenge (极速连击闯关) -->
+      <section class="view" id="view-blitz"></section>
+
+      <!-- VIEW 5: Cheatsheet & Flashcards (考前速记锦囊) -->
+      <section class="view" id="view-cheatsheet"></section>
+    </main>
+  </div>
+
+  <!-- Global Search Spotlight Modal (Ctrl+K) -->
+  <div class="modal-overlay hidden" id="search-modal" role="dialog" aria-modal="true" aria-label="全库题目检索">
+    <div class="modal-card search-modal-card">
+      <div class="search-modal-input-wrap">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="spotlight-input" placeholder="搜索全部 491 题题干、选项或解析（如：剩余价值、扬弃、实践）..." autocomplete="off" />
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <div class="search-modal-results" id="spotlight-results"></div>
+    </div>
+  </div>
+
+  <!-- Settings & Data Management Modal -->
+  <div class="modal-overlay hidden" id="settings-modal" role="dialog" aria-modal="true" aria-label="学习偏好与数据管理">
+    <div class="modal-card settings-modal-card">
+      <div class="modal-header">
+        <h3>学习偏好与数据管理</h3>
+        <button class="icon-btn sm" id="btn-close-settings" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="settings-body"></div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal -->
+  <div class="modal-overlay hidden" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-card confirm-modal-card">
+      <h3 id="confirm-title">确认操作</h3>
+      <p id="confirm-desc"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirm-cancel">取消</button>
+        <button class="btn btn-danger" id="confirm-ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (works both via HTTP server and direct file:// double-click!) -->
+  <script src="data/questions.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
